@@ -1,0 +1,21 @@
+header h1 {
+    font-size: 40 pt;
+    text-transform: uppercase;
+    text-align: center;
+    background: url('stend.jpg') left / auto 100% no-repeat;
+}
+
+nav {
+   font-size: 10pt;
+   width: 100px;
+   float: left;
+}
+
+nav a {
+    display: block;
+    margin: 10px 0;
+}
+
+section {
+    margin-left: 170px;
+}
