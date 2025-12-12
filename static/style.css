@@ -6,8 +6,8 @@ header h1 {
 }
 
 nav {
-   font-size: 10pt;
-   width: 100px;
+   font-size: 16pt;
+   width: 180px;
    float: left;
 }
 
@@ -17,5 +17,5 @@ nav a {
 }
 
 section {
-    margin-left: 170px;
+    margin-left: 220px;
 }
