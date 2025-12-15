@@ -2,8 +2,16 @@ from django.urls import path
 
 from bboard.views import index, by_rubric, BbCreateView
 
+app_name = 'bboard'
+
 urlpatterns = [
     path('add/', BbCreateView.as_view(), name='add'),
     path('<int:rubric_id>/', by_rubric, name='by_rubric'),
     path('', index, name='index'),
 ]
+
+# urlpatterns = [
+#     path('add/$', BbCreateView.as_view(), name='add'),
+#     path('r^(?P<rubric_id>[0-9]*)/$', by_rubric, name='by_rubric'),
+#     path('r^$', index, name='index'),
+# ] # маршруты на регулярных основах
