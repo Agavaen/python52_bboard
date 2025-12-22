@@ -4,7 +4,7 @@ from django.views.generic import CreateView
 from bboard.models import Bb
 from bboard.views import (index, by_rubric,
                           BbCreateView, BbRubricBbsView,
-                          add_save, add, add_and_save, bb_detail)
+                          add_save, add, add_and_save, bb_detail, BbDetailView, BbUpdateView, BbDeleteView)
 
 app_name = 'bboard'
 
@@ -20,7 +20,11 @@ urlpatterns = [
     # path('<int:rubric_id>/', by_rubric, name='by_rubric'),
     path('<int:rubric_id>/', BbRubricBbsView.as_view(), name='by_rubric'),
 
-    path('<int:bb_id>/', bb_detail, name='bb_detail'),
+    path('update/<int:pk>/', BbUpdateView.as_view(), name='update'),
+
+    path('delete/<int:pk>/', BbDeleteView.as_view(), name='delete'),
+
+    path('detail/<int:pk>/', BbDetailView.as_view(), name='detail'),
 
     path('', index, name='index'),
 ]
