@@ -2,12 +2,14 @@
 
 {% block content %}
 
+    <p>Содержимое базового шаблона</p>
+    {{ block.super }}
     {% for bb in bbs %}
     <div>
         {# <h2>{{ bb.title }}</h2> #}
         <h2>
             <a href="{% url 'bboard:detail' pk=bb.pk %}">
-            {{ bb.title_and_price }}
+                {{ bb.title_and_price }}
             </a>
         </h2>
         <p>{{ bb.content }}</p>
