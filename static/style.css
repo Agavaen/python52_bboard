@@ -1,14 +1,14 @@
 header h1 {
-    font-size: 40 pt;
+    font-size: 40pt;
     text-transform: uppercase;
     text-align: center;
-    background: url('stend.jpg') left / auto 100% no-repeat;
+    background: url("bg.jpg") left / auto 100% no-repeat;
 }
 
 nav {
-   font-size: 16pt;
-   width: 200px;
-   float: left;
+    font-size: 16pt;
+    width: 230px;
+    float: left;
 }
 
 nav a {
@@ -17,5 +17,5 @@ nav a {
 }
 
 section {
-    margin-left: 230px;
+    margin-left: 250px;
 }

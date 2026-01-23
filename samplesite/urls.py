@@ -17,10 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 
+
 urlpatterns = [
     path('admin/', admin.site.urls),
 
-    path('', include('bboard.urls', namespace='bboard'))
+    path('', include('bboard.urls', namespace='bboard')),
+    # path('testapp', include('testapp.urls', namespace='testapp')),
 ]
-#     path('testapp', include('testapp.urls', namespace='bboard')),
-# ]

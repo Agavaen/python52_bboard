@@ -1,11 +1,7 @@
-from dbm import error
-from wsgiref.validate import validator
-from xml.dom import ValidationErr
-
 from django.core import validators
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.template.defaultfilters import title
+
 
 def validate_even(val):
     if val % 2 != 0:
@@ -14,7 +10,6 @@ def validate_even(val):
 
 
 class Rubric(models.Model):
-    objects = None
     name = models.CharField(
         max_length=20,
         db_index=True,
@@ -29,12 +24,12 @@ class Rubric(models.Model):
         verbose_name_plural = 'Рубрики'
         ordering = ('name',)
 
+
 class Bb(models.Model):
     # KINDS = (
     #     ('b', 'Куплю'),
     #     ('s', 'Продам'),
-    #     ('c', 'Обменя'),
-    #
+    #     ('c', 'Обменяю'),
     # )
 
     KINDS = (
@@ -43,15 +38,15 @@ class Bb(models.Model):
             ('s', 'Продам'),
         )),
         ('Обмен', (
-             ('c', 'Обменяю'),
+            ('c', 'Обменяю'),
         )),
     )
+
     # KINDS = (
     #     (None, 'Выберите тип публикуемого объявления'),
     #     ('b', 'Куплю'),
     #     ('s', 'Продам'),
-    #     ('c', 'Обменя'),
-    #
+    #     ('c', 'Обменяю'),
     # )
 
     kind = models.CharField(
@@ -59,24 +54,23 @@ class Bb(models.Model):
         choices=KINDS,
         default='s',
         verbose_name='Тип объявления',
-
     )
 
     title = models.CharField(
         max_length=50,
         verbose_name='Товар',
         validators=[
-            validators.RegexValidator(regex='^[A-Za-zА-Яа-яЁё]+$')
+            validators.RegexValidator(regex='^.{4,}$'),
         ],
         error_messages={'invalid': 'Введите не менее 4 символов'}
-    ) # коротенькое текстовое поле
-    content = (models.TextField
-    (
+    )
+
+    content = models.TextField(
         null=True,
         blank=True,
         verbose_name='Описание',
     )
-    ) # юольшое количество текстового поля
+
     price = models.DecimalField(
         max_digits=13,
         decimal_places=2,
@@ -85,13 +79,12 @@ class Bb(models.Model):
         verbose_name='Цена',
         validators=[validate_even],
     )
+
     published = models.DateTimeField(
         auto_now_add=True,
         db_index=True,
         verbose_name='Опубликовано',
-
-    ) #Базовые вводы для Django
-
+    )
 
     rubric = models.ForeignKey(
         # Rubric,
@@ -103,11 +96,11 @@ class Bb(models.Model):
     )
 
     def __str__(self):
-        return f'Объявление:{self.title}'
+        return f'Объявление: {self.title}'
 
     # def save(self, *args, **kwargs):
     #     if self.is_model_correct():
-    #        super().save(*args, **kwargs)
+    #         super().save(*args, **kwargs)
 
     # def delete(self, *args, **kwargs):
     #     if self.need_to_delete():
@@ -126,14 +119,11 @@ class Bb(models.Model):
         if not self.content:
             errors['content'] = ValidationError('Укажите описание товара')
 
-
         if self.price and self.price < 0:
             errors['price'] = ValidationError('Укажите неотрицательное значение цены')
 
         if errors:
             raise ValidationError(errors)
-
-
 
     class Meta:
         verbose_name = 'Объявление'

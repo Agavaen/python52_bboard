@@ -21,6 +21,7 @@ class Spare(models.Model):
     def __str__(self):
         return f'{self.name}'
 
+
 class Machine(models.Model):
     name = models.CharField(max_length=30)
     spares = models.ManyToManyField(Spare)

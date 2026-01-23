@@ -3,20 +3,19 @@ from django.db.models import Count
 from django.shortcuts import render, get_object_or_404, get_list_or_404
 from django.http import HttpResponse, HttpResponseRedirect
 from django.template import loader
-from django.template.base import kwarg_re
 from django.template.loader import get_template, render_to_string
 from django.urls import reverse_lazy, reverse
+from django.views.generic.base import View, TemplateView
+from django.views.generic import CreateView, UpdateView, DeleteView
 from django.views.generic.list import ListView
-from django.views.generic import DetailView, UpdateView
-from django.views.generic.base import View
+from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_GET, require_POST, require_safe, require_http_methods
-
 
 from bboard.forms import BbForm
 from bboard.models import Bb, Rubric
 
+
 def index(request):
-    bbs = Bb.objects.all()
     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
 
     bbs = Bb.objects.all()
@@ -33,41 +32,8 @@ def index(request):
     return render(request, 'index.html', context)
 
 
-# def index(request):
-#     #template =  loader.get_template('index.html')
-#     bbs = Bb.objects.all()
-#     # rubrics = Rubric.objects.all()
-#     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-#     context = {'bbs': bbs, 'rubrics': rubrics}
-#
-#     #return HttpResponse(template.render(context, request))
-#     return render(request, 'index.html', context)
-
-# def index(request):
-#     bbs = Bb.objects.all()
-#     rubrics = Rubric.objects.all()
-#     context = {'bbs': bbs, 'rubrics': rubrics}
-#     return HttpResponse(render_to_string('index.html', context, request))
-
-
-
-# def index(request):
-#     bbs = Bb.objects.all()
-#     rubrics = Rubric.objects.all()
-#     context = {'bbs': bbs, 'rubrics': rubrics}
-#     template = get_template('index.html')
-#     return HttpResponse(template.render(context, request))
-
-# def index(request):
-#     resp = HttpResponse('Здесь будет', content_type='text/plain; charset=utf-8')
-#     resp.writelines((' страница', ' сайта'))
-#     resp['keywords'] = 'Python, Django'
-#     return resp
-
-
 def by_rubric(request, rubric_id):
-
-    # bbs = get_list_or_404(Bb,rubric_id)
+    # bbs = get_list_or_404(Bb, rubric_id)
     bbs = Bb.objects.filter(rubric=rubric_id)
     # rubrics = Rubric.objects.all()
     rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
@@ -75,8 +41,6 @@ def by_rubric(request, rubric_id):
     context = {'bbs': bbs, 'rubrics': rubrics, 'current_rubric':current_rubric}
 
     return render(request, 'by_rubric.html', context)
-
-
 
 
 def add(request):
@@ -91,36 +55,49 @@ def add_save(request):
     if bbf.is_valid():
         bbf.save()
         return HttpResponseRedirect(reverse(
-                'bboard:by_rubric',
-                kwarg={'rubric_id': bbf.cleaned_data['rubric'].pk}))
+            'bboard:by_rubric',
+            kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
     else:
         context = {'form': bbf}
         return render(request, 'create.html', context)
+
 
 # @require_GET()
 # @require_POST()
 # @require_safe()
-@require_http_methods(['Get', 'POST'])
+@require_http_methods(['GET', 'POST'])
 def add_and_save(request):
     if request.method == 'POST':
-        pass
+        bbf = BbForm(request.POST)
+
+        if bbf.is_valid():
+            if bbf.has_changed():
+                bbf.save()
+            return HttpResponseRedirect(reverse(
+                'bboard:by_rubric',
+                kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
+        else:
+            context = {'form': bbf}
+            return render(request, 'create.html', context)
     else:
         bbf = BbForm()
+        # bbf = BbForm(initial={'price': 1000.0})
         context = {'form': bbf}
         return render(request, 'create.html', context)
 
-    #
-    # class BbCreateView(CreateView):
-    #     template_name = 'create.html'
-    #     form_class = BbForm
-    #     # success_url = '/'
-    #     success_url = reverse_lazy('index')
-    #
-    #     def get_context_data(self, **kwargs):
-    #         context = super().get_context_data(**kwargs)
-    #         # context['rubric'] = Rubric.objects.all()
-    #         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-    #         return context
+
+# class BbCreateView(CreateView):
+#     template_name = 'create.html'
+#     form_class = BbForm
+#     # success_url = '/'
+#     success_url = reverse_lazy('index')
+#
+#     def get_context_data(self, **kwargs):
+#         context = super().get_context_data(**kwargs)
+#         # context['rubrics'] = Rubric.objects.all()
+#         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+#         return context
+
 
 # class BbCreateView(View):
 #     def get(self, request, *args, **kwargs):
@@ -135,20 +112,23 @@ def add_and_save(request):
 #             form.save()
 #             return HttpResponseRedirect(reverse(
 #                 'bboard:by_rubric',
-#                 kwarg={'rubric_id': form.cleaned_data['rubric'].pk}))
+#                 kwargs={'rubric_id': form.cleaned_data['rubric'].pk}))
 #         else:
 #             context = {'form': form, 'rubrics': Rubric.objects.all()}
 #             return render(request, 'create.html', context)
 
-class BbCreateView(View):
+
+class BbCreateView(CreateView):
     template_name = 'create.html'
     form_class = BbForm
-    success_url ='/'
+    initial = {'price': 0}
+    success_url = '/'
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
         return context
+
 
 class BbUpdateView(UpdateView):
     model = Bb
@@ -161,7 +141,8 @@ class BbUpdateView(UpdateView):
         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
         return context
 
-class BbDeleteView(UpdateView):
+
+class BbDeleteView(DeleteView):
     model = Bb
     success_url = '/{rubric_id}/'
 
@@ -177,9 +158,10 @@ class BbDeleteView(UpdateView):
 #     def get_context_data(self, **kwargs):
 #         context = super().get_context_data(**kwargs)
 #         context['bbs'] = Bb.objects.filter(rubric=context['rubric_id'])
-#         context['rubrics'] = Rubric.objects.all()
+#         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
 #         context['current_rubric'] = Rubric.objects.get(pk=context['rubric_id'])
 #         return context
+
 
 class BbRubricBbsView(ListView):
     template_name = 'by_rubric.html'
@@ -209,15 +191,5 @@ class BbDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['rubrics'] = Rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
+        context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
         return context
-
-
-
-    #s = 'Список Объявлений\r\n\r\n\r\n'
-
-    #for bb in Bb.objects.all():
-        #s += bb.title + '\r\n\r\n' + bb.content +'\r\n\r\n'
-
-
-    #return HttpResponse(s, content_type='text/plain; charset=utf-8') # для Html странички
