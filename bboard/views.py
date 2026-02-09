@@ -15,8 +15,11 @@ from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_GET, require_POST, require_safe, require_http_methods
 
-from bboard.forms import BbForm, RubricFormSet
+from bboard.forms import BbForm, RubricFormSet, SearchForm
 from bboard.models import Bb, Rubric
+from django.shortcuts import render
+from .forms import SearchForm
+from .models import Bb
 
 
 def index(request):
@@ -243,3 +246,29 @@ def bbs(request, rubric_id):
         formset = BbsFormSet(instance=rubric)
     context = {'formset': formset, 'current_rubric': rubric}
     return  render(request, 'bboard/bbs.html', context)
+
+
+
+def search(request):
+    if request.method == 'POST':
+        form = SearchForm(request.POST)
+        if form.is_valid():
+            keyword = form.cleaned_data['keyword']
+            rubric_id = form.cleaned_data['rubric'].pk
+            bbs = Bb.objects.filter(
+                title__iregex=keyword,
+                rubric=rubric_id
+            )
+            return render(
+                request,
+                'bboard/search.html',
+                {'bbs': bbs, 'form': form}
+            )
+    else:
+        form = SearchForm()
+
+    return render(
+        request,
+        'bboard/search.html',
+        {'form': form}
+    )

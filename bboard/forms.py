@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm, modelform_factory, DecimalField, modelformset_factory
 from django.forms.widgets import Select
 from bboard.models import Bb, Rubric
+from captcha.fields import CaptchaField
 
 
 # class BbForm(ModelForm):
@@ -57,6 +58,9 @@ from bboard.models import Bb, Rubric
 #         fields = ('title', 'content', 'price', 'rubric')
 
 
+
+
+
 class BbForm(ModelForm):
     title = forms.CharField(
         label='Название товара',
@@ -74,6 +78,11 @@ class BbForm(ModelForm):
         help_text='Не забудьте выбрать рубрику!',
         widget=forms.widgets.Select(attrs={'size': 8})
     )
+    # # captcha = CaptchaField(
+    # #     generator='captcha.helpers.math_challenge',
+    # #     label='Введите текст с картинки',
+    # #     error_messages={'invalid': 'Неправильный текст'}
+    # )
 
     def clean_title(self):
         val = self.cleaned_data['title']
@@ -105,3 +114,9 @@ RubricFormSet = modelformset_factory(
     can_order=True,
     can_delete=True,
 )
+
+
+
+class SearchForm(forms.Form):
+    keyword = forms.CharField(max_length=20, label='Искомое слово')
+    rubric = forms.ModelChoiceField(queryset=Rubric.objects.all(), label='Рубрика')

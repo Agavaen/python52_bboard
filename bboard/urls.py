@@ -1,5 +1,6 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
+from . import views
 
 from bboard.views import (index,
                           BbCreateView, BbRubricBbsView,
@@ -22,4 +23,6 @@ urlpatterns = [
     path('accounts/logout/', LogoutView.as_view(next_page='bboard:index'), name='logout'),
 
     path('', index, name='index'),
+
+    path('search/', views.search, name='search'),
 ]
