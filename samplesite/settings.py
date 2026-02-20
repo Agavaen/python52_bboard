@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     'captcha',
     'precise_bbcode',
+    'django_bootstrap5',
 
     'bboard',
     'testapp',
@@ -69,6 +70,13 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
             ],
+            # 'libraries': {
+            #     'bbtags': 'bboard.templatetags.bbtags',
+            #
+            # },
+            # 'builtins': [
+            #     'bboard.templatetags.bbtags',
+            # ],
         },
     },
 ]
