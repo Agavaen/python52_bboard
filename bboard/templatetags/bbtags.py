@@ -1,4 +1,3 @@
-from multiprocessing.resource_tracker import register
 from django import template
 from django.utils.safestring import mark_safe
 
