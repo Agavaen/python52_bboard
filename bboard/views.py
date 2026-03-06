@@ -1,5 +1,7 @@
 from django.contrib.auth.decorators import login_required, user_passes_test, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
+from django.contrib import messages
+from django.contrib.messages.views import SuccessMessageMixin
 from django.core.paginator import Paginator
 from django.db.models import Count
 from django.forms import inlineformset_factory
@@ -77,6 +79,9 @@ def add_and_save(request):
         if bbf.is_valid():
             if bbf.has_changed():
                 bbf.save()
+                messages.add_message(request, messages.SUCCESS, 'Обьявление создано',
+                                     extra_tags='first second')
+                # messages.success(request, 'Обьявление создано')
             return HttpResponseRedirect(reverse(
                 'bboard:by_rubric',
                 kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
@@ -90,55 +95,17 @@ def add_and_save(request):
         return render(request, 'create.html', context)
 
 
-# class BbCreateView(CreateView):
-#     template_name = 'create.html'
-#     form_class = BbForm
-#     # success_url = '/'
-#     success_url = reverse_lazy('index')
-#
-#     def get_context_data(self, **kwargs):
-#         context = super().get_context_data(**kwargs)
-#         # context['rubrics'] = Rubric.objects.all()
-#         context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-#         return context
 
 
-# class BbCreateView(View):
-#     def get(self, request, *args, **kwargs):
-#         form = BbForm()
-#         context = {'form': form, 'rubrics': Rubric.objects.all()}
-#         return render(request, 'create.html', context)
-#
-#     def post(self, request, *args, **kwargs):
-#         form = BbForm(request.POST)
-#
-#         if form.is_valid():
-#             form.save()
-#             return HttpResponseRedirect(reverse(
-#                 'bboard:by_rubric',
-#                 kwargs={'rubric_id': form.cleaned_data['rubric'].pk}))
-#         else:
-#             context = {'form': form, 'rubrics': Rubric.objects.all()}
-#             return render(request, 'create.html', context)
 
-
-class BbCreateView(CreateView):
-# class BbCreateView(LoginRequiredMixin, CreateView):
-# class BbCreateView(UserPassesTestMixin, CreateView):
-# class BbCreateView(PermissionRequiredMixin, CreateView):
+class BbCreateView(SuccessMessageMixin, CreateView):
     template_name = 'create.html'
     form_class = BbForm
     initial = {'price': 0}
     success_url = '/'
-    # permission_required = ('bboard.add_bb', 'bboard.change_bb')
+    success_message = 'Объявление о продаже товара "%(title)s" создано.'
 
-    # def test_func(self):
-    #     return self.request.user.is_staff
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        # context['rubrics'] = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
-        return context
 
 
 class BbUpdateView(UpdateView):

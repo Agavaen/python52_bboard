@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os.path
 from pathlib import Path
 
+from django.conf.global_settings import MESSAGE_STORAGE
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -222,3 +224,12 @@ THUMBNAIL_DEFAULT_OPTIONS = {
 THUMBNAIL_MEDIA_ROOT = ''
 THUMBNAIL_MEDIA_URL = '/thumbs/'
 THUMBNAIL_BASEDIR = 'thumbs'
+
+#MESSAGES
+# MESSAGE_STORAGE = 'Django.contrib.messages.storage.cookie.CookieStorage'
+# MESSAGE_STORAGE = 'Django.contrib.messages.storage.session.SessionStorage'
+# MESSAGE_STORAGE = 'Django.contrib.messages.storage.fallback.FallbackStorage' # по умолчанию
+
+# from django.contrib import  messages
+# # MESSAGE_LEVEL = 20
+# MESSAGE_LEVEL = messages.DEBUG
