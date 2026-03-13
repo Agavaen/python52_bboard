@@ -12,7 +12,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 import os.path
 from pathlib import Path
 
-from django.conf.global_settings import MESSAGE_STORAGE
+from django.conf.global_settings import MESSAGE_STORAGE, EMAIL_BACKEND, DEFAULT_FROM_EMAIL, EMAIL_HOST_USER, \
+    EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -233,3 +234,24 @@ THUMBNAIL_BASEDIR = 'thumbs'
 # from django.contrib import  messages
 # # MESSAGE_LEVEL = 20
 # MESSAGE_LEVEL = messages.DEBUG
+
+# EMAIL
+# EMAIL_BACKEND = "django.core.mail.smtp.EmailBackend"
+# EMAILHOST = 'localhost' # по умолчанию
+# EMAIL_PORT = 25
+# EMAIL_HOST_USER = '' # имя пользователя
+# EMAIL_HOST_PASSWORD = ''# пароль
+# EMAIL_USE_TLS = False
+# EMAIL_SSL_CERTFILE = None
+# EMAIL_SSL_KEYFILE = None
+# EMAIL_TIMEOUT = None
+
+
+EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+EMAIL_FILE_PATH = BASE_DIR / 'email'
+
+# EMAIL_BACKEND = "django.core.mail.console.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.locmem.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.dummy.EmailBackend"
+
+DEFAULT_FROM_EMAIL = 'webmaster@localhost' # по умолчанию
