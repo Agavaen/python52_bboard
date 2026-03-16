@@ -13,7 +13,7 @@ import os.path
 from pathlib import Path
 
 from django.conf.global_settings import MESSAGE_STORAGE, EMAIL_BACKEND, DEFAULT_FROM_EMAIL, EMAIL_HOST_USER, \
-    EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT
+    EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT, CACHE_MIDDLEWARE_SECONDS
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -55,8 +55,12 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+
+    'django.middleware.cache.UpdateCacheMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.cache.FetchFromCacheMiddleware',
+
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
@@ -255,3 +259,29 @@ EMAIL_FILE_PATH = BASE_DIR / 'email'
 # EMAIL_BACKEND = "django.core.mail.dummy.EmailBackend"
 
 DEFAULT_FROM_EMAIL = 'webmaster@localhost' # по умолчанию
+
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        # 'BACKEND': 'django.core.cache.backend.filebased.FileBasedCache',
+        # 'BACKEND': 'django.core.cache.backend.memcached.MemcachedCache', # Удален
+        # 'BACKEND': 'django.core.cache.backend.locmem.LocMemCache',
+        # 'BACKEND': 'django.core.cache.backend.dummy.DummyCache',
+
+        'LOCATION': 'cache1',
+        'TIMEOUT': 60,
+        'OPTIONS': {
+            'MAX_ENTRIES': 200,
+        },
+        # 'VERSION': 1,
+
+    },
+#     'special': {
+#         'BACKEND': 'django.core.cache.backend.locmem.LocMemCache',
+#
+#         'LOCATION': 'cache2',
+#     }
+}
+
+CACHE_MIDDLEWARE_SECONDS = 60
