@@ -1,10 +1,10 @@
 from django.core.mail import EmailMessage, get_connection, EmailMultiAlternatives, send_mail, send_mass_mail
 
-from django.contrib.auth import authenticate
+from django.http import HttpResponse
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.transaction import atomic
-from django.http import HttpResponse
 from django.shortcuts import render, redirect
 from django.template.loader import render_to_string
 
@@ -12,18 +12,10 @@ from testapp.forms import ImgForm
 from testapp.models import Img
 
 
-# @transaction.non_atomic_requests
-# @transaction.atomic
-# def my_view(request):
-#     if formset.is_valid():
-#         with atomic():
-#             pass
-
-
 def add_img(request):
     if request.session.test_cookie_worked():
         request.session.delete_test_cookie()
-        # print('COOKIES удалены!!!')
+        print('COOKIES удалены!!!')
     else:
         print('Просим клиента включить COOKIES')
 
@@ -57,19 +49,24 @@ def add_img(request):
 
     return response
     # return render(request, 'testapp/add.html', context)
+
+
 # Низкоуровневые инструменты
 # def test_email(request):
-# #     em = EmailMessage(
-# #         subject='Ваш новый пароль',
-# #         body='Ваш новый пароль надодится во вложении',
-# #         attachments=[('password.txt', '123456789', 'text/plain')],
-# #         to=['user@supersite.kz']
-# #     )
-# #     em.send()
-# #
-# #     return HttpResponse("Тестим Мыло")
+#     # em = EmailMessage(
+#     #     subject='Test',
+#     #     body='Test',
+#     #     to=['user@supersite.kz']
+#     # )
+#     # em.send()
 #
-#
+#     # em = EmailMessage(
+#     #     subject='Ваш новый пароль',
+#     #     body='Ваш новый пароль находится во вложении',
+#     #     attachments=[('password.txt', '123456789', 'text/plain')],
+#     #     to=['user@supersite.kz']
+#     # )
+#     # em.send()
 #
 #     # em = EmailMessage(
 #     #     subject='Ваш новый пароль',
@@ -78,77 +75,47 @@ def add_img(request):
 #     # )
 #     # em.attach_file(r'./requirements.txt')
 #     # em.send()
-#     #
-#     # return HttpResponse("Тестим Мыло")
-#        ### На основе шаблонов ###
-#        # context = {'user': 'Вася Пупкин'}
-#        # s = render_to_string('email/letter.txt', context)
-#        # em = EmailMessage(
-#        #     subject='Оповещение',
-#        #     body=s,
-#        #     to=['vpupkin@othersite.kz']
-#        # )
-#        # em.send()
 #
+#     ### На основе шаблонов ###
+#     # context = {'user': 'Вася Пупкин'}
+#     # s = render_to_string('email/letter.txt', context)
+#     # em = EmailMessage(
+#     #     subject='Оповещение',
+#     #     body=s,
+#     #     to=['vpupkin@othersite.kz']
+#     # )
+#     # em.send()
 #
-#      # ### Использование соединений ###
-#      # con = get_connection()
-#      # con.open()
-#      # email1 = EmailMessage(..., connection=con)
-#      # email1.send()
-#      # email2 = EmailMessage(..., connection=con)
-#      # email2.send()
-#      # email3 = EmailMessage(..., connection=con)
-#      # email3.send()
-#      # con.close()
+#     ### Использование соединений ###
+#     # con = get_connection()
+#     # con.open()
+#     # email1 = EmailMessage(..., connection=con)
+#     # email1.send()
+#     # email2 = EmailMessage(..., connection=con)
+#     # email2.send()
+#     # email3 = EmailMessage(..., connection=con)
+#     # email3.send()
+#     # con.close()
 #
-#      # con = get_connection()
-#      # con.open()
-#      # email1 = EmailMessage(...)
-#      # email2 = EmailMessage(...)
-#      # email3 = EmailMessage(...)
-#      # email3.send(email1, email2, email3)
-#      # con.close()
+#     # con = get_connection()
+#     # con.open()
+#     # email1 = EmailMessage(...)
+#     # email2 = EmailMessage(...)
+#     # email3 = EmailMessage(...)
+#     # con.send_messages([email1, email2, email3])
+#     # con.close()
 #
+#     ### Составное письмо ###
+#     em = EmailMultiAlternatives(
+#         subject='Test',
+#         body='Test',
+#         to=['user@supersite.kz']
+#     )
+#     em.attach_alternative('<h1>Test</h1>', 'text/html')
+#     em.send()
 #
-#      ### Составное письмо ###
-#      em = EmailMultiAlternatives(
-#          subject='Test',
-#          body='Test',
-#          to=['user@supersite.kz']
-#      )
-#      em.attach_alternative('<h1>Test</h1>', 'text/html')
-#      em.send()
-#
-#      return HttpResponse("Тестим Мыло")
+#     return HttpResponse("Тестим мыло")
 
-
-# user1 = User.objects.create_user('Ivanov', password='1234567890', email='ivanov@site.kz'),
-# user2 = User.objects.create_user('Petrov', password='1234567890', email='petrov@site.kz'),
-# admin2 = User.objects.create_user('Sidorov', password='777777777777', email='sidorov@site.kz')
-
-# admin = User.objects.get(name='admin')
-# if admin.check_password('password'):
-#     pass # пароли совпадают
-# else:
-#     pass # пароли Не совпадают
-
-# admin.set_password('newpassword')
-# admin.save()
-
-# def my_Login(request):
-#     username = request.POST['username']
-#     password = request.POST['password']
-#     user = authenticate(request, username=username, password=password)
-#     if user is not None:
-#         Login(request, user)
-#         #вход выполнен
-#     else:
-#         pass #вход не выполнен
-#
-# def my_Logout(request):
-#     Logout(request)
-#     # Перенаправить на какую-нибудь страницу
 
 # Высокоуровневые инструменты
 def test_email(request):
@@ -157,16 +124,13 @@ def test_email(request):
     #     'Test!!!',
     #     'webmaster@supersite.kz',
     #     ['user@othersite.kz'],
-    #     html_message='<h1>Test</h1>'
+    #     html_message='<h1>Test!!!</h1>'
     # )
 
-    msg1 = ('Подписка', 'Подвердите подписку', 'subscribe@supersite.kz',
+    msg1 = ('Подписка', 'Подтвердите подписку', 'subscribe@supersite.kz',
             ['user@othersite.kz', 'user2@othersite.kz'])
-    msg2 = ('Подписка', 'Подвердите подписку', 'subscribe@supersite.kz',
+    msg2 = ('Подписка', 'Подписка подтверждена', 'subscribe@supersite.kz',
             ['megauser@megasite.kz'])
     send_mass_mail((msg1, msg2))
 
-
-    return HttpResponse("Тестим Мыло")
-
-
+    return HttpResponse("Тестим мыло")

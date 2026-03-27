@@ -9,21 +9,22 @@ https://docs.djangoproject.com/en/5.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
+import environ
 import os.path
 from pathlib import Path
-
-from django.conf.global_settings import MESSAGE_STORAGE, EMAIL_BACKEND, DEFAULT_FROM_EMAIL, EMAIL_HOST_USER, \
-    EMAIL_HOST_PASSWORD, EMAIL_TIMEOUT, CACHE_MIDDLEWARE_SECONDS
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+env = environ.Env()
+environ.Env.read_env()
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-h%hc0u$tg&nes(!hs&o+*lu=(4^aq*+$7b$jt+*^af-#6e#1b-'
+# SECRET_KEY = 'django-insecure-h%hc0u$tg&nes(!hs&o+*lu=(4^aq*+$7b$jt+*^af-#6e#1b-'
+SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -50,7 +51,6 @@ INSTALLED_APPS = [
 
     'easy_thumbnails',
     'django_cleanup',
-
 ]
 
 MIDDLEWARE = [
@@ -66,7 +66,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 
-    # 'bboard.middleware.m',
+    # 'bboard.middleware.RubricMiddleware',
 ]
 
 ROOT_URLCONF = 'samplesite.urls'
@@ -119,6 +119,17 @@ DATABASES = {
 #         "PORT": "5433",
 #     }
 # }
+#
+# DATABASES = {
+#     "default": {
+#         "ENGINE": "django.db.backends.postgresql",
+#         "NAME": env('NAME'),
+#         "USER": env('USER'),
+#         "PASSWORD": env('PASSWORD'),
+#         "HOST": "127.0.0.1",
+#         "PORT": "5433",
+#     }
+# }
 
 
 # Password validation
@@ -140,6 +151,8 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+# AUTH_USER_MODEL = 'testapp.models.AdvUser'
 
 
 # Internationalization
@@ -192,13 +205,13 @@ BBCODE_SMILIES_UPLOAD_TO = BASE_DIR / 'static/precise_bbcode/smilies'
 
 # FILE_UPLOAD_MAX_MEMORY_SIZE = 2_621_440
 
-# easy-thumbnails
+
+# easy-thumbnail
 THUMBNAIL_ALIASES = {
     'bboard.Bb.picture': {
         'default': {
             'size': (500, 300),
             'crop': 'scale',
-
         },
     },
     'testapp': {
@@ -211,12 +224,11 @@ THUMBNAIL_ALIASES = {
     '': {
         'default': {
             'size': (180, 240),
-            'crop': 'smart',
-
+            'crop': 'scale',
         },
         'big': {
             'size': (480, 640),
-            'crop': 'smart',
+            'crop': '10,10',
         },
     },
 }
@@ -226,48 +238,55 @@ THUMBNAIL_DEFAULT_OPTIONS = {
     'subsampling': 1,
 }
 
-THUMBNAIL_MEDIA_ROOT = ''
+THUMBNAIL_MEDIA_ROOT =  ''
 THUMBNAIL_MEDIA_URL = '/thumbs/'
 THUMBNAIL_BASEDIR = 'thumbs'
 
-#MESSAGES
-# MESSAGE_STORAGE = 'Django.contrib.messages.storage.cookie.CookieStorage'
-# MESSAGE_STORAGE = 'Django.contrib.messages.storage.session.SessionStorage'
-# MESSAGE_STORAGE = 'Django.contrib.messages.storage.fallback.FallbackStorage' # по умолчанию
 
-# from django.contrib import  messages
-# # MESSAGE_LEVEL = 20
+# SESSIONS
+# SESSION_ENGINE = "django.contrib.sessions.backends.db"  # по умолчанию
+# SESSION_ENGINE = "django.contrib.sessions.backends.file"
+# SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+# SESSION_ENGINE = "django.contrib.sessions.backends.cache_db"
+# SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+
+# MESSAGES
+# MESSAGE_STORAGE = 'django.contrib.messages.storage.cookie.CookieStorage'
+# MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
+# MESSAGE_STORAGE = 'django.contrib.messages.storage.fallback.FallbackStorage'  # по умолчанию
+
+# from django.contrib import messages
+# MESSAGE_LEVEL = 20
 # MESSAGE_LEVEL = messages.DEBUG
 
 # EMAIL
-# EMAIL_BACKEND = "django.core.mail.smtp.EmailBackend"
-# EMAILHOST = 'localhost' # по умолчанию
+# EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# EMAIL_HOST = 'localhost'  # по умолчанию
 # EMAIL_PORT = 25
-# EMAIL_HOST_USER = '' # имя пользователя
-# EMAIL_HOST_PASSWORD = ''# пароль
+# EMAIL_HOST_USER = ''  # имя пользователя
+# EMAIL_HOST_PASSWORD = ''  # пароль
 # EMAIL_USE_TLS = False
+# EMAIL_USE_SSL = False
 # EMAIL_SSL_CERTFILE = None
 # EMAIL_SSL_KEYFILE = None
 # EMAIL_TIMEOUT = None
 
-
 EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
 EMAIL_FILE_PATH = BASE_DIR / 'email'
 
-# EMAIL_BACKEND = "django.core.mail.console.EmailBackend"
-# EMAIL_BACKEND = "django.core.mail.locmem.EmailBackend"
-# EMAIL_BACKEND = "django.core.mail.dummy.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+# EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
 
-DEFAULT_FROM_EMAIL = 'webmaster@localhost' # по умолчанию
-
+DEFAULT_FROM_EMAIL = 'webmaster@localhost'  # по умолчанию
 
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
-        # 'BACKEND': 'django.core.cache.backend.filebased.FileBasedCache',
-        # 'BACKEND': 'django.core.cache.backend.memcached.MemcachedCache', # Удален
-        # 'BACKEND': 'django.core.cache.backend.locmem.LocMemCache',
-        # 'BACKEND': 'django.core.cache.backend.dummy.DummyCache',
+        # 'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        # 'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        # 'BACKEND': 'django.core.cache.backends.memcached.MemcachedCache',  # Удалён
+        # 'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
 
         'LOCATION': 'cache1',
         'TIMEOUT': 60,
@@ -275,13 +294,12 @@ CACHES = {
             'MAX_ENTRIES': 200,
         },
         # 'VERSION': 1,
-
     },
-#     'special': {
-#         'BACKEND': 'django.core.cache.backend.locmem.LocMemCache',
-#
-#         'LOCATION': 'cache2',
-#     }
+    # 'special': {
+    #     'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    #
+    #     'LOCATION': 'cache2',
+    # }
 }
 
 CACHE_MIDDLEWARE_SECONDS = 60

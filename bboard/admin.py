@@ -5,7 +5,7 @@ from bboard.models import Bb, Rubric
 
 # @admin.display(description='Название и рубрика')
 # def title_and_rubric(self, rec):
-# return f'{rec.title} ({rec.rubric.name})'
+#     return f'{rec.title} ({rec.rubric.name})'
 
 class PriceListFilter(admin.SimpleListFilter):
     title = 'Категория цен'
@@ -20,11 +20,21 @@ class PriceListFilter(admin.SimpleListFilter):
 
     def queryset(self, request, queryset):
         if self.value() == 'low':
-            return queryset.filter(pricelt=500)
+            return queryset.filter(price__lt=500)
         elif self.value() == 'medium':
-            return queryset.filter(pricegte=500, pricelte=5000)
+            return queryset.filter(price__gte=500, price__lte=5000)
         elif self.value() == 'high':
-            return queryset.filter(pricegt=5000)
+            return queryset.filter(price__gt=5000)
+
+
+@admin.action(description='Уменьшить цену вдвое')
+def discount(modeladmin, request, queryset):
+    f = F('price')
+    for rec in queryset:
+        rec.price = f / 2
+        rec.save()
+    modeladmin.message_user(request, 'Действие выполнено')
+
 
 @admin.register(Bb)
 class BbAdmin(admin.ModelAdmin):
@@ -43,10 +53,10 @@ class BbAdmin(admin.ModelAdmin):
     # fields = ('title', 'price', 'content')
     # fields = (('title', 'price'), 'content')
     # exclude = ('rubric', 'kind')
-    # fields = ('title', 'price', 'content', 'published')
+    # fields = ('title', 'content', 'price', 'published')
     # readonly_fields = ('published',)
 
-    # radio_fields = {'rubric', admin.VERTICAL}
+    # radio_fields = {'rubric': admin.VERTICAL}
 
     actions = (discount,)
 
@@ -68,9 +78,11 @@ class BbAdmin(admin.ModelAdmin):
 
     # title_and_rubric.short_description = 'Название и рубрика'
 
+
 # @admin.register(Bb, Rubric, Machine, Spare)
 # class UniversalAdmin(admin.ModelAdmin):
 #     pass
+
 
 class BbInline(admin.StackedInline):
     model = Bb
@@ -78,20 +90,10 @@ class BbInline(admin.StackedInline):
     # can_delete = False
 
 
-@admin.action(description='Уменьшить цену вдвое')
-def discount(modeladmin, request, qureset):
-    f = F('price')
-    for rec in qureset:
-        rec.price = f / 2
-        rec.save()
-    modeladmin.message_user(request, 'Действие выполнено')
-
-
-@admin.register(Bb)
+@admin.register(Rubric)
 class RubricAdmin(admin.ModelAdmin):
     inlines = [BbInline]
 
 
 # admin.site.register(Bb, BbAdmin)
 # admin.site.register(Rubric)
-

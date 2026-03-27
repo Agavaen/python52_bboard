@@ -1,6 +1,5 @@
 from django.contrib.auth.decorators import login_required, user_passes_test, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin, PermissionRequiredMixin
-from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.paginator import Paginator
 from django.db.models import Count
@@ -10,13 +9,14 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.template import loader
 from django.template.loader import get_template, render_to_string
 from django.urls import reverse_lazy, reverse
-from django.views.decorators.cache import cache_page
+from django.views.decorators.cache import cache_page, never_cache
 from django.views.decorators.vary import vary_on_headers, vary_on_cookie
 from django.views.generic.base import View, TemplateView
 from django.views.generic import CreateView, UpdateView, DeleteView
 from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
 from django.views.decorators.http import require_GET, require_POST, require_safe, require_http_methods
+from django.contrib import messages
 
 from bboard.forms import BbForm, RubricFormSet, SearchForm
 from bboard.models import Bb, Rubric
@@ -27,6 +27,7 @@ from bboard.models import Bb, Rubric
 # @vary_on_headers('Cookie')
 # @vary_on_headers('User-Agent', 'Cookie')
 # @vary_on_cookie
+# @never_cache
 def index(request):
     # rubrics = Rubric.objects.annotate(cnt=Count('bb')).filter(cnt__gt=0)
 
@@ -86,9 +87,9 @@ def add_and_save(request):
         if bbf.is_valid():
             if bbf.has_changed():
                 bbf.save()
-                messages.add_message(request, messages.SUCCESS, 'Обьявление создано',
+                messages.add_message(request, messages.SUCCESS, 'Объявление создано',
                                      extra_tags='first second')
-                # messages.success(request, 'Обьявление создано')
+                # messages.success(request, 'Объявление создано')
             return HttpResponseRedirect(reverse(
                 'bboard:by_rubric',
                 kwargs={'rubric_id': bbf.cleaned_data['rubric'].pk}))
@@ -102,17 +103,12 @@ def add_and_save(request):
         return render(request, 'create.html', context)
 
 
-
-
-
 class BbCreateView(SuccessMessageMixin, CreateView):
     template_name = 'create.html'
     form_class = BbForm
     initial = {'price': 0}
     success_url = '/'
     success_message = 'Объявление о продаже товара "%(title)s" создано.'
-
-
 
 
 class BbUpdateView(UpdateView):
