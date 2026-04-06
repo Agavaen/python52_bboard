@@ -1,6 +1,9 @@
 const domain = 'http://localhost:8000/api/v1/';
 
-//const list = document.getElementById('list');
+const username = 'admin';
+const password = '123';
+const credentials = window.btoa(`${username}:${password}`);
+
 const list = document.querySelector('#list');
 const itemId = document.querySelector('#id');
 const itemName = document.querySelector('#name');
@@ -8,7 +11,7 @@ const itemName = document.querySelector('#name');
 async function loadItem(evt) {
     evt.preventDefault();
     const result = await fetch(evt.target.href);
-    if (result.ok){
+    if (result.ok) {
         const data = await result.json();
         itemId.value = data.id;
         itemName.value = data.name;
@@ -20,7 +23,7 @@ async function loadItem(evt) {
 async function deleteItem(evt) {
     evt.preventDefault();
     const result = await fetch(evt.target.href, { method: 'DELETE' });
-    if (result.ok){
+    if (result.ok) {
         loadList();
     } else {
         console.log(result.statusText);
@@ -28,38 +31,40 @@ async function deleteItem(evt) {
 }
 
 async function loadList() {
-    const result = await fetch(`${domain}rubrics/`);
-    if(result.ok) {
-       const data = await result.json();
-       let s = '', d;
-       for (let i = 0; i < data.length; i++) {
-           d = data[i];
-           s += `<li>${d.name}
-                   <a href="${domain}rubrics/${d.id}/" class="detail">Вывести</a>
-                   <a href="${domain}rubrics/${d.id}/" class="delete">Удалить</a>        
-                 </li>`;
-       }
-       list.innerHTML = s;
-       let links = list.querySelectorAll('li a.detail');
-       links.forEach((link) => {
-        link.addEventListener('click', loadItem);
-       });
-
-       links = list.querySelectorAll('li a.delete');
-       links.forEach((link) => {
-          link.addEventListener('click', deleteItem);
-       });
-
-
+    const result = await fetch(
+        `${domain}rubrics/`,
+    {
+        headers: { 'Authorization': `Basic ${credentials}` }
+    }
+    );
+    if (result.ok) {
+        const data = await result.json();
+        let s = '', d;
+        for (let i = 0; i < data.length; i++) {
+            d = data[i];
+            s += `<li>${d.name} 
+                    <a href="${domain}rubrics/${d.id}/" class="detail">Вывести</a>
+                    <a href="${domain}rubrics/${d.id}/" class="delete">Удалить</a>
+                  </li>`;
+        }
+        list.innerHTML = s;
+        let links = list.querySelectorAll('ul li a.detail');
+        links.forEach((link) => {
+            link.addEventListener('click', loadItem);
+        });
+        
+        links = list.querySelectorAll('ul li a.delete');
+        links.forEach((link) => {
+            link.addEventListener('click', deleteItem);
+        });
     } else {
-        //window.alert(result.statusText);
         console.log(result.statusText);
     }
 }
 
 loadList();
 
-itemName.form.addEventListener('submit', async (evt) =>{
+itemName.form.addEventListener('submit', async (evt) => {
     evt.preventDefault();
     let url, method;
     if (itemId.value) {
@@ -71,9 +76,9 @@ itemName.form.addEventListener('submit', async (evt) =>{
     }
     const result = await fetch(url, {
         method: method,
-        body: JSON.stringify({ name: itemId.value}),
+        body: JSON.stringify({ name: itemName.value}),
         headers: { 'Content-Type': 'application/json' }
-    });    
+    });
     if (result.ok) {
         loadList();
         itemName.form.reset();
