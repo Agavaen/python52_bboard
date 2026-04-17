@@ -13,6 +13,8 @@ import environ
 import os.path
 from pathlib import Path
 
+from django.conf.global_settings import LOGGING
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -324,4 +326,85 @@ REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     )
+}
+
+### logging ###
+def info_filter(message):
+    return message.levelname == 'INFO'
+
+LOGGING = {
+    'version': 1,
+    'filters': {
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+        'info_filter': {
+             '()': 'django.utils.log.CallbackFilter',
+             'callback': info_filter,
+    },
+
+    },
+
+    'formatters': {
+        'simple': {
+            'style': '{',  # '%', '$' -> $asctime
+            # 'format': '[%(asctime)s] %(levelname)s: %(message)s',
+            # 'format': '[{asctime}] {levelname}: {message}',
+            'format': '{site_name}. [{asctime}] {levelname}: {message}',
+            'datefmt': '%Y:%m.%d %H:%M:%S',
+            'defaults': {'site_name': 'Доска объявлений'}
+        }
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler', # выводить в консоль
+            'level': 'ERROR',
+            'formatter': 'simple',
+            'filters': ['require_debug_false'],
+        },
+        'file_lesson': {
+            # 'class': 'logging.FileHandler', # выводить в файл
+            # 'class': 'logging.handlers.RotatingFileHandler', # выводить в файлs
+            'class': 'logging.handlers.TimedRotatingFileHandler', # выводить в файлs
+            'level': 'INFO',
+            # 'filename': r'd:/logs/django-site.log',
+            'filename': BASE_DIR / 'logs/django-site.log',
+            # 'maxBytes': 1_048_576,
+            'backupCount': 10,
+            'when': 'D',  # 'S, 'M', 'H', 'D', 'W<номер дня недели>', 'midnight'
+            'interval': 10,
+            'utc': True,
+         },
+        'console_dev': {
+            'class': 'logging.StreamHandler', # выводить в консоль
+            'formatter': 'simple',
+            'filters': ['require_debug_true'],
+        },
+        'console_prod': {
+            'class': 'logging.StreamHandler', # выводить в консоль
+            'level': 'ERROR',
+            'formatter': 'simple',
+            'filters': ['require_debug_false'],
+        },
+        'file': {
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': BASE_DIR / 'logs/django-site.log',
+            'maxBytes': 1_048_576,
+            'backupCount': 10,
+            'formatter': 'simple',
+         },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console_dev', 'console_prod']
+        },
+        'django.server': {
+            'handlers': ['file'],
+            'level': 'INFO',
+            'propagate': True,
+        },
+    },
 }
